@@ -70,17 +70,17 @@
     .workspace-grid { display: grid; grid-template-columns: 380px 1fr; gap: 18px; align-items: start; }
     @media (max-width: 960px) { .workspace-grid { grid-template-columns: 1fr; } }
     .side-column { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-    .stats-card { padding: 16px; }
+    .stats-card { padding: 14px; }
     .stats-row {
       display: grid; grid-template-columns: repeat(3, 1fr); text-align: center;
       border-bottom: 1px solid rgba(181, 141, 61, 0.45); padding-bottom: 12px; margin-bottom: 12px;
     }
     .stat-label { font-family: "Cinzel", Georgia, serif; font-size: 0.72rem; letter-spacing: 0.08em; color: var(--muted); }
     .stat-value { font-family: "Cinzel", Georgia, serif; font-size: 1.55rem; font-weight: 800; margin-top: 2px; }
-    .options-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; }
+    .options-row { display: flex; flex-wrap: wrap; gap: 5px; justify-content: space-between; align-items: center; }
     .small-btn {
-      font-family: "Cinzel", Georgia, serif; font-size: 0.75rem; font-weight: 700;
-      padding: 6px 8px; border: 1px solid var(--gold); background: var(--parchment-dark);
+      font-family: "Cinzel", Georgia, serif; font-size: 0.72rem; font-weight: 700;
+      padding: 6px 7px; border: 1px solid var(--gold); background: var(--parchment-dark);
       color: var(--ink); cursor: pointer; white-space: nowrap;
     }
     .small-btn.active { background: var(--gold); color: #fff; }
@@ -93,13 +93,13 @@
     .prompt-lead { margin: 0 0 12px; font-size: 1.05rem; color: var(--ink); }
     .target-box {
       background: #efe3c8; border: 1px solid rgba(181, 141, 61, 0.75); padding: 14px 12px;
-      text-align: center; margin-bottom: 14px; min-height: 124px;
+      text-align: center; margin-bottom: 14px; min-height: 132px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
     .target-kicker { font-family: "Cinzel", Georgia, serif; font-size: 0.74rem; letter-spacing: 0.08em; color: var(--gold); margin-bottom: 4px; }
-    .target-main { font-family: "Cinzel", Georgia, serif; font-size: 1.65rem; font-weight: 800; line-height: 1.15; color: var(--ink); }
+    .target-main { font-family: "Cinzel", Georgia, serif; font-size: 1.55rem; font-weight: 800; line-height: 1.15; color: var(--ink); }
     .target-sub { margin-top: 6px; font-style: italic; font-size: 0.92rem; color: var(--muted); }
-    .coat-badge-wrap { margin: 2px auto 8px; display: none; }
+    .coat-badge-wrap { margin: 4px auto 8px; display: none; }
     .coat-badge-wrap.visible { display: flex; justify-content: center; }
     .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .action-btn {
@@ -284,61 +284,83 @@
   </div>
 
   <script>
-    const COAT_STYLES = {
-      ZH: { bg: "#1c5fa8", fg: "#ffffff", motif: "diagonal" },
-      BE: { bg: "#b81d24", fg: "#171717", motif: "bar" },
-      LU: { bg: "#1d5fa8", fg: "#ffffff", motif: "split" },
-      UR: { bg: "#f4c430", fg: "#171717", motif: "solid" },
-      SZ: { bg: "#b81d24", fg: "#ffffff", motif: "cross" },
-      OW: { bg: "#b81d24", fg: "#ffffff", motif: "bar" },
-      NW: { bg: "#b81d24", fg: "#ffffff", motif: "bar" },
-      GL: { bg: "#b81d24", fg: "#171717", motif: "solid" },
-      ZG: { bg: "#ffffff", fg: "#1c5fa8", motif: "bar" },
-      FR: { bg: "#171717", fg: "#ffffff", motif: "split" },
-      SO: { bg: "#b81d24", fg: "#ffffff", motif: "split" },
-      BS: { bg: "#ffffff", fg: "#171717", motif: "solid" },
-      BL: { bg: "#b81d24", fg: "#ffffff", motif: "solid" },
-      SH: { bg: "#f4c430", fg: "#171717", motif: "solid" },
-      AR: { bg: "#ffffff", fg: "#171717", motif: "solid" },
-      AI: { bg: "#ffffff", fg: "#171717", motif: "solid" },
-      SG: { bg: "#247a4c", fg: "#ffffff", motif: "solid" },
-      GR: { bg: "#1c5fa8", fg: "#f4c430", motif: "bar" },
-      AG: { bg: "#171717", fg: "#1c5fa8", motif: "split" },
-      TG: { bg: "#247a4c", fg: "#ffffff", motif: "diagonal" },
-      TI: { bg: "#b81d24", fg: "#1c5fa8", motif: "split" },
-      VD: { bg: "#ffffff", fg: "#247a4c", motif: "bar" },
-      VS: { bg: "#b81d24", fg: "#ffffff", motif: "split" },
-      NE: { bg: "#247a4c", fg: "#ffffff", motif: "bar" },
-      GE: { bg: "#f4c430", fg: "#171717", motif: "split" },
-      JU: { bg: "#ffffff", fg: "#b81d24", motif: "split" }
+    const COAT_SPECS = {
+      ZH: { bg: "#1c5fa8", fg: "#ffffff", kind: "diag" },
+      BE: { bg: "#b81d24", fg: "#171717", kind: "bear" },
+      LU: { bg: "#1d5fa8", fg: "#ffffff", kind: "split" },
+      UR: { bg: "#f4c430", fg: "#171717", kind: "bull" },
+      SZ: { bg: "#b81d24", fg: "#ffffff", kind: "cross" },
+      OW: { bg: "#b81d24", fg: "#ffffff", kind: "key" },
+      NW: { bg: "#b81d24", fg: "#ffffff", kind: "key" },
+      GL: { bg: "#b81d24", fg: "#171717", kind: "pilgrim" },
+      ZG: { bg: "#ffffff", fg: "#1c5fa8", kind: "fess" },
+      FR: { bg: "#171717", fg: "#ffffff", kind: "split" },
+      SO: { bg: "#b81d24", fg: "#ffffff", kind: "bicolor" },
+      BS: { bg: "#ffffff", fg: "#171717", kind: "crosier" },
+      BL: { bg: "#b81d24", fg: "#ffffff", kind: "crosier" },
+      SH: { bg: "#f4c430", fg: "#171717", kind: "ram" },
+      AR: { bg: "#ffffff", fg: "#171717", kind: "bear" },
+      AI: { bg: "#ffffff", fg: "#171717", kind: "bear" },
+      SG: { bg: "#247a4c", fg: "#ffffff", kind: "fasces" },
+      GR: { bg: "#1c5fa8", fg: "#f4c430", kind: "league" },
+      AG: { bg: "#171717", fg: "#1c5fa8", kind: "stars" },
+      TG: { bg: "#247a4c", fg: "#ffffff", kind: "lions" },
+      TI: { bg: "#b81d24", fg: "#1c5fa8", kind: "bicolor" },
+      VD: { bg: "#ffffff", fg: "#247a4c", kind: "banner" },
+      VS: { bg: "#b81d24", fg: "#ffffff", kind: "stars" },
+      NE: { bg: "#247a4c", fg: "#ffffff", kind: "tricolor" },
+      GE: { bg: "#f4c430", fg: "#171717", kind: "eagleKey" },
+      JU: { bg: "#ffffff", fg: "#b81d24", kind: "crosier" }
     };
 
     function renderCoatBadge(cantonId) {
       const wrap = document.getElementById("coatBadge");
-      const st = COAT_STYLES[cantonId] || { bg: "#244b3c", fg: "#f6eedc", motif: "solid" };
-      let pattern = "";
-      if (st.motif === "split") {
-        pattern = `<rect x="27" y="4" width="24" height="56" fill="${st.fg}" opacity="0.22"/>`;
-      } else if (st.motif === "bar") {
-        pattern = `<rect x="4" y="25" width="48" height="10" fill="${st.fg}" opacity="0.24"/>`;
-      } else if (st.motif === "diagonal") {
-        pattern = `<polygon points="4,54 52,12 52,24 4,58" fill="${st.fg}" opacity="0.22"/>`;
-      } else if (st.motif === "cross") {
-        pattern = `<rect x="24" y="8" width="8" height="44" fill="${st.fg}" opacity="0.25"/><rect x="10" y="22" width="36" height="8" fill="${st.fg}" opacity="0.25"/>`;
+      const sp = COAT_SPECS[cantonId] || { bg: "#244b3c", fg: "#f6eedc", kind: "fess" };
+      let art = "";
+      if (sp.kind === "diag") {
+        art = `<polygon points="6,66 86,20 86,36 6,82" fill="${sp.fg}" opacity="0.28"/>`;
+      } else if (sp.kind === "split") {
+        art = `<rect x="46" y="6" width="42" height="94" fill="${sp.fg}" opacity="0.26"/>`;
+      } else if (sp.kind === "bicolor") {
+        art = `<rect x="6" y="53" width="80" height="53" fill="${sp.fg}" opacity="0.32"/>`;
+      } else if (sp.kind === "fess") {
+        art = `<rect x="6" y="42" width="80" height="18" fill="${sp.fg}" opacity="0.88"/>`;
+      } else if (sp.kind === "cross") {
+        art = `<rect x="41" y="14" width="10" height="76" fill="${sp.fg}"/><rect x="16" y="37" width="60" height="10" fill="${sp.fg}"/>`;
+      } else if (sp.kind === "bear") {
+        art = `<ellipse cx="46" cy="54" rx="22" ry="13" fill="${sp.fg}"/><circle cx="66" cy="46" r="8" fill="${sp.fg}"/><rect x="28" y="64" width="6" height="12" fill="${sp.fg}"/><rect x="54" y="64" width="6" height="12" fill="${sp.fg}"/>`;
+      } else if (sp.kind === "bull") {
+        art = `<ellipse cx="46" cy="55" rx="20" ry="12" fill="${sp.fg}"/><path d="M28 45 Q20 34 26 28 M64 45 Q72 34 66 28" stroke="${sp.fg}" stroke-width="4" fill="none"/>`;
+      } else if (sp.kind === "key") {
+        art = `<circle cx="46" cy="30" r="10" fill="none" stroke="${sp.fg}" stroke-width="5"/><line x1="46" y1="40" x2="46" y2="82" stroke="${sp.fg}" stroke-width="5"/><line x1="46" y1="64" x2="58" y2="64" stroke="${sp.fg}" stroke-width="4"/><line x1="46" y1="75" x2="58" y2="75" stroke="${sp.fg}" stroke-width="4"/>`;
+      } else if (sp.kind === "crosier") {
+        art = `<path d="M46 84 V32 C46 20 62 20 62 32 C62 40 52 40 52 33" fill="none" stroke="${sp.fg}" stroke-width="5"/>`;
+      } else if (sp.kind === "stars") {
+        art = `<circle cx="30" cy="34" r="5" fill="${sp.fg}"/><circle cx="46" cy="34" r="5" fill="${sp.fg}"/><circle cx="62" cy="34" r="5" fill="${sp.fg}"/><circle cx="38" cy="52" r="5" fill="${sp.fg}"/><circle cx="54" cy="52" r="5" fill="${sp.fg}"/>`;
+      } else if (sp.kind === "banner") {
+        art = `<rect x="6" y="48" width="80" height="58" fill="#247a4c"/><rect x="6" y="6" width="80" height="42" fill="#ffffff"/>`;
+      } else if (sp.kind === "tricolor") {
+        art = `<rect x="6" y="6" width="27" height="100" fill="#247a4c"/><rect x="33" y="6" width="27" height="100" fill="#ffffff"/><rect x="60" y="6" width="26" height="100" fill="#b81d24"/>`;
+      } else if (sp.kind === "eagleKey") {
+        art = `<polygon points="46,18 72,38 58,42 58,76 34,76 34,42 20,38" fill="#171717" opacity="0.88"/><rect x="42" y="34" width="8" height="36" fill="#f4c430"/>`;
+      } else if (sp.kind === "league") {
+        art = `<rect x="6" y="6" width="80" height="50" fill="#1c5fa8"/><rect x="6" y="56" width="80" height="50" fill="#f4c430"/><circle cx="46" cy="56" r="14" fill="none" stroke="#ffffff" stroke-width="3"/>`;
+      } else {
+        art = `<rect x="20" y="26" width="52" height="52" fill="${sp.fg}" opacity="0.28"/><circle cx="46" cy="52" r="14" fill="${sp.fg}" opacity="0.85"/>`;
       }
+
       wrap.innerHTML = `
-        <svg width="56" height="64" viewBox="0 0 56 64" aria-hidden="true">
+        <svg width="92" height="106" viewBox="0 0 92 106" aria-label="Kantonswappen">
           <defs>
-            <clipPath id="shieldClip-${cantonId}">
-              <path d="M5 4 H51 V32 C51 47 28 60 28 60 C28 60 5 47 5 32 Z"/>
+            <clipPath id="coatShieldClip">
+              <path d="M7 6 H85 V52 C85 78 46 100 46 100 C46 100 7 78 7 52 Z"/>
             </clipPath>
           </defs>
-          <g clip-path="url(#shieldClip-${cantonId})">
-            <rect x="0" y="0" width="56" height="64" fill="${st.bg}"/>
-            ${pattern}
+          <g clip-path="url(#coatShieldClip)">
+            <rect x="0" y="0" width="92" height="106" fill="${sp.bg}"/>
+            ${art}
           </g>
-          <path d="M5 4 H51 V32 C51 47 28 60 28 60 C28 60 5 47 5 32 Z" fill="none" stroke="#b58d3d" stroke-width="3"/>
-          <text x="28" y="36" text-anchor="middle" fill="${st.fg}" font-family="Cinzel, Georgia, serif" font-size="15" font-weight="800" stroke="#17232b" stroke-width="0.6" paint-order="stroke">${cantonId}</text>
+          <path d="M7 6 H85 V52 C85 78 46 100 46 100 C46 100 7 78 7 52 Z" fill="none" stroke="#b58d3d" stroke-width="4"/>
         </svg>`;
       wrap.classList.add("visible");
     }
@@ -491,6 +513,10 @@
       hasRealCantonPolygons: false
     };
 
+    function isPointMode() {
+      return !state.extraMode && !state.explorer && (state.mode === "peaks" || state.mode === "cities");
+    }
+
     function formatQuadLang(item) {
       return `FR: ${item.fr} · IT: ${item.it} · RM: ${item.rm}`;
     }
@@ -588,9 +614,20 @@
         const canton = matchCantonFromFeature(feat.properties, idx);
         const geoLayer = L.geoJSON(feat, { style: { color: "#d4af5a", weight: 1.5, fillColor: "#f6eedc", fillOpacity: 0.03 } });
         geoLayer.eachLayer((lyr) => {
-          lyr.on("mouseover", () => { if (!lyr._lockedColor) lyr.setStyle({ weight: 2.3, fillOpacity: 0.16 }); });
-          lyr.on("mouseout", () => { if (!lyr._lockedColor) lyr.setStyle({ weight: 1.5, fillOpacity: 0.03 }); });
-          lyr.on("click", (e) => { L.DomEvent.stopPropagation(e); handleMapCantonClick(canton, lyr, e.latlng); });
+          lyr.on("mouseover", () => {
+            if (!lyr._lockedColor && !isPointMode()) lyr.setStyle({ weight: 2.3, fillOpacity: 0.16 });
+          });
+          lyr.on("mouseout", () => {
+            if (!lyr._lockedColor) lyr.setStyle({ weight: 1.5, fillOpacity: 0.03 });
+          });
+          lyr.on("click", (e) => {
+            if (isPointMode()) {
+              evaluatePointGuess(e.latlng);
+              return;
+            }
+            L.DomEvent.stopPropagation(e);
+            handleMapCantonClick(canton, lyr, e.latlng);
+          });
         });
         geoLayer.addTo(cantonsGroup);
       });
@@ -663,6 +700,17 @@
       const marker = L.circleMarker(coords, { radius: 7, color: "#17232b", weight: 1.5, fillColor: colorHex || "#d4af5a", fillOpacity: 0.95 });
       if (labelText) marker.bindTooltip(labelText, { permanent: true, direction: "right", offset: [8, 0] });
       marker.addTo(pinsGroup);
+    }
+
+    function evaluatePointGuess(latlng) {
+      if (state.answered || !state.currentQ || !state.currentQ.coords) return;
+      const target = L.latLng(state.currentQ.coords);
+      const distKm = latlng.distanceTo(target) / 1000;
+      const labelTarget = `${state.currentQ.de}${state.currentQ.info ? " (" + state.currentQ.info + ")" : ""}`;
+      addPointPin(state.currentQ.coords, labelTarget, "#2e7d5b");
+      addPointPin([latlng.lat, latlng.lng], "Dein Tipp", distKm <= 25 ? "#2e7d5b" : "#8f2d24");
+      if (distKm <= 25) finishTurn(true, `Treffer! Distanz nur ${distKm.toFixed(1)} km zu ${state.currentQ.de}.`);
+      else finishTurn(false, `${distKm.toFixed(1)} km daneben — ${state.currentQ.de} liegt an der markierten Stelle.`);
     }
 
     function findNearestCanton(latlng) {
@@ -765,10 +813,10 @@
         document.getElementById("targetSub").textContent = `Kanton gesucht · ${formatQuadLang(q)}`;
       } else if (state.mode === "coats") {
         document.getElementById("modeBadge").textContent = "MODUS: WAPPEN";
-        document.getElementById("promptLead").textContent = `Welcher Kanton gehört zu diesem Wappen (${q.id})? Tippe ihn an:`;
+        document.getElementById("promptLead").textContent = "Zu welchem Kanton gehört dieses Wappen? Tippe ihn an:";
         renderCoatBadge(q.id);
-        document.getElementById("targetKicker").textContent = `STANDESWAPPEN · ${q.id}`;
-        document.getElementById("targetMain").textContent = q.id;
+        document.getElementById("targetKicker").textContent = "STANDESWAPPEN";
+        document.getElementById("targetMain").textContent = "Wappen suchen";
         document.getElementById("targetSub").textContent = formatQuadLang(q);
       } else if (state.mode === "waters") {
         document.getElementById("modeBadge").textContent = "MODUS: GEWÄSSER";
@@ -879,13 +927,8 @@
         handleMapWaterClick(nearestWater, null);
         return;
       }
-      if (state.mode === "peaks" || state.mode === "cities") {
-        const target = L.latLng(state.currentQ.coords);
-        const distKm = e.latlng.distanceTo(target) / 1000;
-        addPointPin(state.currentQ.coords, `${state.currentQ.de}${state.currentQ.info ? " (" + state.currentQ.info + ")" : ""}`, "#2e7d5b");
-        addPointPin([e.latlng.lat, e.latlng.lng], "Dein Tipp", distKm <= 25 ? "#2e7d5b" : "#8f2d24");
-        if (distKm <= 25) finishTurn(true, `Treffer! Distanz nur ${distKm.toFixed(1)} km zu ${state.currentQ.de}.`);
-        else finishTurn(false, `${distKm.toFixed(1)} km daneben — ${state.currentQ.de} liegt an der markierten Stelle.`);
+      if (isPointMode()) {
+        evaluatePointGuess(e.latlng);
         return;
       }
       if (!state.hasRealCantonPolygons && (["cantons", "capitals", "coats", "languages"].includes(state.mode) || state.extraMode)) {
