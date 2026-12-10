@@ -153,6 +153,32 @@
     .mascot-img-dock { width: 165px; height: auto; display: block; cursor: pointer; transition: transform 0.2s ease; }
     .mascot-img-dock:hover { animation: aardvarkSniff 1.8s ease-in-out infinite; }
   </style>
+  <script>
+    function speakGoodbyePhrase(showBubble) {
+      var phrase = "ci vediamo - Tschüss - Adieu - a revair!";
+      if (showBubble) {
+        var speechEl = document.getElementById("mascotSpeech");
+        if (speechEl) {
+          speechEl.textContent = phrase;
+          speechEl.classList.add("visible");
+        }
+      }
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+          var utter = new SpeechSynthesisUtterance(phrase);
+          utter.lang = "de-CH";
+          utter.rate = 0.98;
+          window.speechSynthesis.speak(utter);
+        } catch (_) {}
+      }
+    }
+    function dismissMascot(withSpeech) {
+      var intro = document.getElementById("mascotIntro");
+      if (intro) intro.style.display = "none";
+      if (withSpeech) speakGoodbyePhrase(true);
+    }
+  </script>
 </head>
 <body>
   <div id="mascotIntro" class="mascot-intro-overlay" role="dialog" aria-modal="true">
@@ -334,4 +360,499 @@
       { de: "Köniz", fr: "Koeniz", it: "Koeniz", rm: "Koeniz", coords: [46.924, 7.415] },
       { de: "La Chaux-de-Fonds", fr: "La Chaux-de-Fonds", it: "La Chaux-de-Fonds", rm: "La Chaux-de-Fonds", coords: [47.1035, 6.8323] },
       { de: "Freiburg", fr: "Fribourg", it: "Friburgo", rm: "Friburg", coords: [46.8065, 7.162] },
-      { de: "Schaffhausen", fr: "Sch
+      { de: "Schaffhausen", fr: "Schaffhouse", it: "Sciaffusa", rm: "Schaffusa", coords: [47.696, 8.6349] },
+      { de: "Chur", fr: "Coire", it: "Coira", rm: "Cuira", coords: [46.8499, 9.5329] },
+      { de: "Vernier", fr: "Vernier", it: "Vernier", rm: "Vernier", coords: [46.217, 6.085] },
+      { de: "Neuenburg", fr: "Neuchâtel", it: "Neuchâtel", rm: "Neuchâtel", coords: [46.99, 6.9293] },
+      { de: "Uster", fr: "Uster", it: "Uster", rm: "Uster", coords: [47.347, 8.720] },
+      { de: "Sitten", fr: "Sion", it: "Sion", rm: "Sion", coords: [46.2331, 7.3606] },
+      { de: "Lancy", fr: "Lancy", it: "Lancy", rm: "Lancy", coords: [46.188, 6.121] },
+      { de: "Emmen", fr: "Emmen", it: "Emmen", rm: "Emmen", coords: [47.077, 8.296] },
+      { de: "Yverdon-les-Bains", fr: "Yverdon-les-Bains", it: "Yverdon-les-Bains", rm: "Yverdon-les-Bains", coords: [46.7785, 6.6412] },
+      { de: "Zug", fr: "Zoug", it: "Zugo", rm: "Zug", coords: [47.1662, 8.5155] },
+      { de: "Kriens", fr: "Kriens", it: "Kriens", rm: "Kriens", coords: [47.034, 8.282] },
+      { de: "Dübendorf", fr: "Dübendorf", it: "Dübendorf", rm: "Dübendorf", coords: [47.397, 8.618] },
+      { de: "Dietikon", fr: "Dietikon", it: "Dietikon", rm: "Dietikon", coords: [47.405, 8.402] },
+      { de: "Montreux", fr: "Montreux", it: "Montreux", rm: "Montreux", coords: [46.4312, 6.9107] },
+      { de: "Frauenfeld", fr: "Frauenfeld", it: "Frauenfeld", rm: "Frauenfeld", coords: [47.5536, 8.8988] },
+      { de: "Wetzikon", fr: "Wetzikon", it: "Wetzikon", rm: "Wetzikon", coords: [47.325, 8.798] },
+      { de: "Baar", fr: "Baar", it: "Baar", rm: "Baar", coords: [47.195, 8.526] },
+      { de: "Rapperswil-Jona", fr: "Rapperswil-Jona", it: "Rapperswil-Jona", rm: "Rapperswil-Jona", coords: [47.226, 8.818] },
+      { de: "Bulle", fr: "Bulle", it: "Bulle", rm: "Bulle", coords: [46.617, 7.056] },
+      { de: "Bellinzona", fr: "Bellinzone", it: "Bellinzona", rm: "Bellinzona", coords: [46.1924, 9.017] },
+      { de: "Aarau", fr: "Aarau", it: "Aarau", rm: "Aarau", coords: [47.3925, 8.0442] },
+      { de: "Baden", fr: "Baden", it: "Baden", rm: "Baden", coords: [47.473, 8.306] },
+      { de: "Olten", fr: "Olten", it: "Olten", rm: "Olten", coords: [47.350, 7.907] },
+      { de: "Wettingen", fr: "Wettingen", it: "Wettingen", rm: "Wettingen", coords: [47.468, 8.321] },
+      { de: "Renens", fr: "Renens", it: "Renens", rm: "Renens", coords: [46.538, 6.588] },
+      { de: "Nyon", fr: "Nyon", it: "Nyon", rm: "Nyon", coords: [46.383, 6.239] },
+      { de: "Vevey", fr: "Vevey", it: "Vevey", rm: "Vevey", coords: [46.462, 6.843] },
+      { de: "Kloten", fr: "Kloten", it: "Kloten", rm: "Kloten", coords: [47.451, 8.585] },
+      { de: "Thalwil", fr: "Thalwil", it: "Thalwil", rm: "Thalwil", coords: [47.293, 8.563] },
+      { de: "Adliswil", fr: "Adliswil", it: "Adliswil", rm: "Adliswil", coords: [47.311, 8.525] },
+      { de: "Locarno", fr: "Locarno", it: "Locarno", rm: "Locarno", coords: [46.167, 8.794] },
+      { de: "Kreuzlingen", fr: "Kreuzlingen", it: "Kreuzlingen", rm: "Kreuzlingen", coords: [47.649, 9.175] },
+      { de: "Horgen", fr: "Horgen", it: "Horgen", rm: "Horgen", coords: [47.260, 8.597] },
+      { de: "Sierre", fr: "Sierre", it: "Sierre", rm: "Sierre", coords: [46.292, 7.535] },
+      { de: "Morges", fr: "Morges", it: "Morges", rm: "Morges", coords: [46.511, 6.498] },
+      { de: "Solothurn", fr: "Soleure", it: "Soletta", rm: "Soloturn", coords: [47.2088, 7.5323] }
+    ];
+
+    const EXTRAS = {
+      trains: [
+        { title: "Gotthard-Basistunnel (Nordportal)", sub: "Verbindet Uri & Tessin unter den Alpen", cantonId: "UR" },
+        { title: "Glacier-Express-Route (Zermatt–St. Moritz)", sub: "Durchquert das Wallis bis Graubünden", cantonId: "VS" },
+        { title: "Lötschberg-Achse", sub: "Führt von Bern ins Wallis", cantonId: "BE" }
+      ],
+      culinary: [
+        { title: "Basler Läckerli", sub: "Würziges Gebäck mit Honig & kandierten Früchten", cantonId: "BS" },
+        { title: "Zuger Kirschtorte", sub: "Spezialität aus dem Kanton Zug", cantonId: "ZG" },
+        { title: "Bündner Nusstorte", sub: "Karamellisierte Nüsse im Mürbeteig", cantonId: "GR" },
+        { title: "Appenzeller Biberli", sub: "Gefülltes Lebkuchengebäck", cantonId: "AI" }
+      ],
+      plates: [
+        { title: "Kontrollschild AI", sub: "Welcher Kanton gehört zum Kürzel AI?", cantonId: "AI" },
+        { title: "Kontrollschild NW", sub: "Welcher Kanton gehört zum Kürzel NW?", cantonId: "NW" },
+        { title: "Kontrollschild JU", sub: "Welcher Kanton gehört zum Kürzel JU?", cantonId: "JU" },
+        { title: "Kontrollschild GL", sub: "Welcher Kanton gehört zum Kürzel GL?", cantonId: "GL" }
+      ],
+      records: [
+        { title: "Grösster Kanton nach Fläche", sub: "Der flächenmässig grösste Kanton der Schweiz", cantonId: "GR" },
+        { title: "Jüngster Kanton (Beitritt 1979)", sub: "Erst 1979 als eigenständiger Kanton gegründet", cantonId: "JU" },
+        { title: "Höchster Punkt der Schweiz (Dufourspitze)", sub: "4634 m ü. M. im Süden des Landes", cantonId: "VS" }
+      ]
+    };
+
+    const state = {
+      mode: "cantons", extraMode: null, explorer: false, questionLimit: 10,
+      layerIndex: 0, soundOn: true, score: 0, streak: 0, qIndex: 0, queue: [], currentQ: null, answered: false
+    };
+
+    function formatQuadLang(item) {
+      return `FR: ${item.fr} · IT: ${item.it} · RM: ${item.rm}`;
+    }
+
+    function playTone(type) {
+      if (!state.soundOn) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        if (type === "ok") {
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+          osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.09);
+        } else {
+          osc.frequency.setValueAtTime(240, ctx.currentTime);
+          osc.frequency.linearRampToValueAtTime(180, ctx.currentTime + 0.18);
+        }
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
+        osc.start(); osc.stop(ctx.currentTime + 0.25);
+      } catch (_) {}
+    }
+
+    function cutOutMascotImage(imgElement) {
+      if (!imgElement || imgElement.dataset.cutoutDone === "1") return;
+      const runCutout = () => {
+        try {
+          const w = imgElement.naturalWidth, h = imgElement.naturalHeight;
+          if (!w || !h) return;
+          const canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(imgElement, 0, 0);
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const d = imgData.data;
+          const isLight = (idx) => d[idx] > 236 && d[idx + 1] > 236 && d[idx + 2] > 236;
+          const visited = new Uint8Array(w * h);
+          const queue = new Int32Array(w * h);
+          let head = 0, tail = 0;
+          const pushIfLight = (x, y) => {
+            if (x < 0 || y < 0 || x >= w || y >= h) return;
+            const pos = y * w + x;
+            if (visited[pos]) return;
+            if (isLight(pos * 4)) { visited[pos] = 1; queue[tail++] = pos; }
+          };
+          for (let x = 0; x < w; x++) { pushIfLight(x, 0); pushIfLight(x, h - 1); }
+          for (let y = 0; y < h; y++) { pushIfLight(0, y); pushIfLight(w - 1, y); }
+          const minGapY = Math.floor(h * 0.45);
+          for (let y = minGapY; y < h; y += 2) {
+            for (let x = 0; x < w; x += 2) {
+              const pos = y * w + x;
+              if (!visited[pos] && isLight(pos * 4)) pushIfLight(x, y);
+            }
+          }
+          while (head < tail) {
+            const pos = queue[head++];
+            const x = pos % w, y = (pos - x) / w;
+            d[pos * 4 + 3] = 0;
+            pushIfLight(x + 1, y); pushIfLight(x - 1, y); pushIfLight(x, y + 1); pushIfLight(x, y - 1);
+          }
+          ctx.putImageData(imgData, 0, 0);
+          imgElement.dataset.cutoutDone = "1";
+          imgElement.src = canvas.toDataURL("image/png");
+        } catch (_) { imgElement.style.mixBlendMode = "multiply"; }
+      };
+      if (imgElement.complete && imgElement.naturalWidth > 0) runCutout();
+      else imgElement.addEventListener("load", runCutout, { once: true });
+    }
+
+    const map = L.map("map", { center: [46.8182, 8.2275], zoom: 8, minZoom: 7, maxZoom: 13, attributionControl: false });
+    const TILE_LAYERS = [
+      { name: "Satellit", layer: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18 }) },
+      { name: "Relief", layer: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}", { maxZoom: 13 }) },
+      { name: "Höhenlinien", layer: L.tileLayer("https://a.tile.opentopomap.org/{z}/{x}/{y}.png", { maxZoom: 17 }) }
+    ];
+    TILE_LAYERS[0].layer.addTo(map);
+
+    const cantonsGroup = L.layerGroup().addTo(map);
+    const watersGroup = L.layerGroup().addTo(map);
+    const pinsGroup = L.layerGroup().addTo(map);
+
+    function matchCantonFromFeature(props, idx) {
+      const raw = (props?.id || props?.abbr || props?.name || props?.NAME || "").toString().toUpperCase();
+      for (const c of CANTONS) {
+        if (raw === c.id || raw.includes(c.de.toUpperCase()) || raw.includes(c.fr.toUpperCase())) return c;
+      }
+      return CANTONS[idx % CANTONS.length];
+    }
+
+    function renderCantonsGeoJson(features) {
+      cantonsGroup.clearLayers();
+      features.forEach((feat, idx) => {
+        const canton = matchCantonFromFeature(feat.properties, idx);
+        const geoLayer = L.geoJSON(feat, { style: { color: "#d4af5a", weight: 1.6, fillColor: "#f6eedc", fillOpacity: 0.04 } });
+        geoLayer.eachLayer((lyr) => {
+          lyr.on("mouseover", () => { if (!lyr._lockedColor) lyr.setStyle({ weight: 2.5, fillOpacity: 0.2 }); });
+          lyr.on("mouseout", () => { if (!lyr._lockedColor) lyr.setStyle({ weight: 1.6, fillOpacity: 0.04 }); });
+          lyr.on("click", (e) => { L.DomEvent.stopPropagation(e); handleMapCantonClick(canton, lyr); });
+        });
+        geoLayer.addTo(cantonsGroup);
+      });
+    }
+
+    async function loadCantonBoundaries() {
+      for (const url of ["https://cdn.jsdelivr.net/npm/swiss-maps@4/2021/kantone/ch-kantone.json", "https://unpkg.com/swiss-maps@4/2021/kantone/ch-kantone.json"]) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const topo = await res.json();
+          const fc = topojson.feature(topo, topo.objects[Object.keys(topo.objects)[0]]);
+          if (fc?.features?.length >= 20) {
+            renderCantonsGeoJson(fc.features);
+            return;
+          }
+        } catch (_) {}
+      }
+      cantonsGroup.clearLayers();
+    }
+
+    function renderWaters() {
+      watersGroup.clearLayers();
+      WATERS.forEach((w) => {
+        if (w.polygon) {
+          const poly = L.polygon(w.polygon, { color: "#145c91", weight: 1.4, fillColor: "#2489d1", fillOpacity: 0.34 });
+          poly.on("click", (e) => { L.DomEvent.stopPropagation(e); handleMapWaterClick(w, poly); });
+          poly.addTo(watersGroup);
+        } else if (w.coords) {
+          const line = L.polyline(w.coords, { color: "#2489d1", weight: 2.5, opacity: 0.82, interactive: false });
+          const hitbox = L.polyline(w.coords, { color: "#2489d1", weight: 18, opacity: 0 });
+          hitbox.on("click", (e) => { L.DomEvent.stopPropagation(e); handleMapWaterClick(w, line); });
+          line.addTo(watersGroup);
+          hitbox.addTo(watersGroup);
+        }
+      });
+    }
+
+    function showCapitalPin(canton) {
+      if (!canton.capCoords) return;
+      L.marker(canton.capCoords, { icon: L.divIcon({ className: "", html: '<div class="capital-dot"></div>', iconSize: [8, 8], iconAnchor: [4, 4] }), interactive: false }).addTo(pinsGroup);
+      L.marker(canton.capCoords, { icon: L.divIcon({ className: "", html: `<div class="capital-label">${canton.cap}</div>`, iconSize: [1, 1], iconAnchor: [-6, 10] }), interactive: false }).addTo(pinsGroup);
+    }
+
+    function addPointPin(coords, labelText, colorHex) {
+      const marker = L.circleMarker(coords, { radius: 7, color: "#17232b", weight: 1.5, fillColor: colorHex || "#d4af5a", fillOpacity: 0.95 });
+      if (labelText) marker.bindTooltip(labelText, { permanent: true, direction: "right", offset: [8, 0] });
+      marker.addTo(pinsGroup);
+    }
+
+    function buildQueue() {
+      let pool = [];
+      if (state.extraMode) pool = EXTRAS[state.extraMode].map((item, idx) => ({ ...item, _type: "extra", _id: idx }));
+      else if (["cantons", "capitals", "coats", "languages"].includes(state.mode)) pool = CANTONS.map((c) => ({ ...c, _type: "canton" }));
+      else if (state.mode === "waters") pool = WATERS.map((w) => ({ ...w, _type: "water" }));
+      else if (state.mode === "peaks") pool = PEAKS_PASSES.map((p, idx) => ({ ...p, _type: "peak", _id: idx }));
+      else if (state.mode === "cities") pool = CITIES_50.map((ct, idx) => ({ ...ct, _type: "city", _id: idx }));
+
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      state.queue = state.questionLimit === "all" ? pool : pool.slice(0, Math.min(10, pool.length));
+      state.qIndex = 0;
+    }
+
+    function renderQuestion() {
+      pinsGroup.clearLayers();
+      state.answered = false;
+      document.getElementById("nextBtn").style.display = "none";
+      document.getElementById("feedbackBox").style.display = "none";
+      const choiceBox = document.getElementById("choiceContainer");
+      choiceBox.style.display = "none";
+      choiceBox.innerHTML = "";
+
+      if (state.explorer) {
+        document.getElementById("modeBadge").textContent = "ENTDECKER-MODUS";
+        document.getElementById("promptLead").textContent = "Tippe frei auf einen Kanton, um Infos zu entdecken:";
+        document.getElementById("targetKicker").textContent = "FREIES ERKUNDEN";
+        document.getElementById("targetMain").textContent = "Schweiz";
+        document.getElementById("targetSub").textContent = "FR: Suisse · IT: Svizzera · RM: Svizra";
+        document.getElementById("statProgress").textContent = "—";
+        return;
+      }
+
+      if (state.qIndex >= state.queue.length) {
+        document.getElementById("targetKicker").textContent = "RUNDE BEENDET";
+        document.getElementById("targetMain").textContent = `${state.score} Punkte`;
+        document.getElementById("targetSub").textContent = "Bereit für eine neue Runde?";
+        document.getElementById("nextBtn").textContent = "Neue Runde";
+        document.getElementById("nextBtn").style.display = "block";
+        return;
+      }
+
+      const q = state.queue[state.qIndex];
+      state.currentQ = q;
+      document.getElementById("statProgress").textContent = `${state.qIndex + 1} / ${state.queue.length}`;
+      document.getElementById("nextBtn").textContent = "Nächste Frage";
+
+      if (state.extraMode) {
+        const labels = { trains: "ZUGREISE & TUNNEL", culinary: "KULINARIK-SAFARI", plates: "KONTROLLSCHILD", records: "REKORDE" };
+        document.getElementById("modeBadge").textContent = `EXTRA: ${labels[state.extraMode]}`;
+        document.getElementById("promptLead").textContent = "Tippe auf den passenden Kanton auf der Karte:";
+        document.getElementById("targetKicker").textContent = labels[state.extraMode];
+        document.getElementById("targetMain").textContent = q.title;
+        document.getElementById("targetSub").textContent = q.sub;
+        return;
+      }
+
+      if (state.mode === "cantons") {
+        document.getElementById("modeBadge").textContent = "MODUS: KANTONE";
+        document.getElementById("promptLead").textContent = "Tippe auf der Karte auf den gesuchten Kanton:";
+        document.getElementById("targetKicker").textContent = `KANTON (${q.id})`;
+        document.getElementById("targetMain").textContent = q.de;
+        document.getElementById("targetSub").textContent = formatQuadLang(q);
+      } else if (state.mode === "capitals") {
+        document.getElementById("modeBadge").textContent = "MODUS: HAUPTSTÄDTE";
+        document.getElementById("promptLead").textContent = "Welcher Kanton hat diesen Hauptort? Tippe ihn an:";
+        document.getElementById("targetKicker").textContent = "HAUPTORT";
+        document.getElementById("targetMain").textContent = q.cap;
+        document.getElementById("targetSub").textContent = `Kanton gesucht · ${formatQuadLang(q)}`;
+      } else if (state.mode === "coats") {
+        document.getElementById("modeBadge").textContent = "MODUS: WAPPEN";
+        document.getElementById("promptLead").textContent = `Welcher Kanton trägt das Kürzel ${q.id}? Tippe ihn an:`;
+        document.getElementById("targetKicker").textContent = `STANDESWAPPEN · ${q.id}`;
+        document.getElementById("targetMain").textContent = q.id;
+        document.getElementById("targetSub").textContent = formatQuadLang(q);
+      } else if (state.mode === "waters") {
+        document.getElementById("modeBadge").textContent = "MODUS: GEWÄSSER";
+        document.getElementById("promptLead").textContent = "Finde und tippe das gesuchte Gewässer auf der Karte an:";
+        document.getElementById("targetKicker").textContent = q.kind.toUpperCase();
+        document.getElementById("targetMain").textContent = q.de;
+        document.getElementById("targetSub").textContent = formatQuadLang(q);
+      } else if (state.mode === "languages") {
+        document.getElementById("modeBadge").textContent = "MODUS: SPRACHREGIONEN";
+        document.getElementById("promptLead").textContent = `Wähle die Hauptsprachregion für ${q.de}:`;
+        document.getElementById("targetKicker").textContent = `KANTON (${q.id})`;
+        document.getElementById("targetMain").textContent = q.de;
+        document.getElementById("targetSub").textContent = formatQuadLang(q);
+        choiceBox.style.display = "grid";
+        choiceBox.style.gridTemplateColumns = "1fr 1fr";
+        choiceBox.style.gap = "6px";
+        ["Deutsch", "Französisch", "Italienisch", "Mehrsprachig"].forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button"; btn.className = "small-btn"; btn.textContent = opt;
+          btn.onclick = () => {
+            if (state.answered) return;
+            const isMulti = q.lang.includes("/");
+            const ok = isMulti ? opt === "Mehrsprachig" : q.lang.startsWith(opt);
+            finishTurn(ok, `${q.de}: ${q.lang}.`);
+          };
+          choiceBox.appendChild(btn);
+        });
+      } else if (state.mode === "peaks") {
+        document.getElementById("modeBadge").textContent = "MODUS: GIPFEL & PÄSSE";
+        document.getElementById("promptLead").textContent = "Tippe auf der Karte an die richtige Stelle:";
+        document.getElementById("targetKicker").textContent = q.kind.toUpperCase();
+        document.getElementById("targetMain").textContent = q.de;
+        document.getElementById("targetSub").textContent = "Koordinaten gesucht";
+      } else if (state.mode === "cities") {
+        document.getElementById("modeBadge").textContent = "MODUS: 50 STÄDTE";
+        document.getElementById("promptLead").textContent = "Tippe auf der Karte möglichst nah an diese Stadt:";
+        document.getElementById("targetKicker").textContent = "STADT";
+        document.getElementById("targetMain").textContent = q.de;
+        document.getElementById("targetSub").textContent = formatQuadLang(q);
+      }
+    }
+
+    function finishTurn(isCorrect, messageText) {
+      state.answered = true;
+      document.getElementById("nextBtn").style.display = "block";
+      const fb = document.getElementById("feedbackBox");
+      fb.style.display = "block";
+      fb.className = `feedback-box ${isCorrect ? "ok" : "err"}`;
+      fb.textContent = messageText;
+      if (isCorrect) { state.score += 10; state.streak += 1; playTone("ok"); }
+      else { state.streak = 0; playTone("err"); }
+      document.getElementById("statScore").textContent = state.score;
+      document.getElementById("statStreak").textContent = state.streak;
+    }
+
+    function handleMapCantonClick(canton, layer) {
+      if (state.explorer) {
+        const fb = document.getElementById("feedbackBox");
+        fb.style.display = "block"; fb.className = "feedback-box ok";
+        fb.textContent = `${canton.de} (${canton.id}) · Hauptort: ${canton.cap} · Sprachen: ${canton.lang}`;
+        showCapitalPin(canton);
+        return;
+      }
+      if (state.answered || !state.currentQ) return;
+      const expectedId = state.extraMode ? state.currentQ.cantonId : state.currentQ.id;
+      if (!expectedId) return;
+      if (canton.id === expectedId) {
+        layer._lockedColor = true;
+        layer.setStyle({ fillColor: "#2e7d5b", fillOpacity: 0.42, color: "#1d5940" });
+        if (state.mode === "cantons" && !state.extraMode) {
+          showCapitalPin(canton);
+          finishTurn(true, `Richtig! ${canton.de} — Hauptort: ${canton.cap}.`);
+        } else {
+          finishTurn(true, `Richtig! Das ist ${canton.de} (${canton.id}), Hauptort ${canton.cap}.`);
+        }
+      } else {
+        finishTurn(false, `Das war ${canton.de}. Gesucht war ein anderer Kanton.`);
+      }
+    }
+
+    function handleMapWaterClick(water, layer) {
+      if (state.answered || !state.currentQ || state.mode !== "waters" || state.extraMode) return;
+      if (water.id === state.currentQ.id) {
+        layer.setStyle({ color: "#0f466e", weight: 4.5, fillOpacity: 0.65 });
+        finishTurn(true, `Richtig! ${water.de} (${water.kind}) gefunden.`);
+      } else {
+        finishTurn(false, `Das war ${water.de}. Gesucht war: ${state.currentQ.de}.`);
+      }
+    }
+
+    map.on("click", (e) => {
+      if (state.answered || !state.currentQ || state.explorer) return;
+      if (state.mode === "peaks" || state.mode === "cities") {
+        const target = L.latLng(state.currentQ.coords);
+        const distKm = e.latlng.distanceTo(target) / 1000;
+        addPointPin(state.currentQ.coords, `${state.currentQ.de}${state.currentQ.info ? " (" + state.currentQ.info + ")" : ""}`, "#2e7d5b");
+        addPointPin([e.latlng.lat, e.latlng.lng], "Dein Tipp", distKm <= 25 ? "#2e7d5b" : "#8f2d24");
+        if (distKm <= 25) finishTurn(true, `Treffer! Distanz nur ${distKm.toFixed(1)} km zu ${state.currentQ.de}.`);
+        else finishTurn(false, `${distKm.toFixed(1)} km daneben — ${state.currentQ.de} liegt an der markierten Stelle.`);
+      }
+    });
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.extraMode = null; state.explorer = false;
+        document.getElementById("explorerToggle").classList.remove("active");
+        document.querySelectorAll(".extra-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.mode = btn.dataset.mode;
+        buildQueue(); renderQuestion();
+      });
+    });
+
+    document.querySelectorAll(".extra-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.extra;
+        if (state.extraMode === key) { state.extraMode = null; btn.classList.remove("active"); }
+        else {
+          state.extraMode = key; state.explorer = false;
+          document.getElementById("explorerToggle").classList.remove("active");
+          document.querySelectorAll(".extra-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+        }
+        buildQueue(); renderQuestion();
+      });
+    });
+
+    document.getElementById("explorerToggle").addEventListener("click", () => {
+      state.explorer = !state.explorer;
+      document.getElementById("explorerToggle").classList.toggle("active", state.explorer);
+      renderQuestion();
+    });
+
+    document.getElementById("len10Btn").addEventListener("click", () => {
+      state.questionLimit = 10;
+      document.getElementById("len10Btn").classList.add("active");
+      document.getElementById("lenAllBtn").classList.remove("active");
+      buildQueue(); renderQuestion();
+    });
+
+    document.getElementById("lenAllBtn").addEventListener("click", () => {
+      state.questionLimit = "all";
+      document.getElementById("lenAllBtn").classList.add("active");
+      document.getElementById("len10Btn").classList.remove("active");
+      buildQueue(); renderQuestion();
+    });
+
+    document.getElementById("layerCycleBtn").addEventListener("click", () => {
+      map.removeLayer(TILE_LAYERS[state.layerIndex].layer);
+      state.layerIndex = (state.layerIndex + 1) % TILE_LAYERS.length;
+      TILE_LAYERS[state.layerIndex].layer.addTo(map);
+      document.getElementById("layerCycleBtn").textContent = `Karte: ${TILE_LAYERS[state.layerIndex].name}`;
+    });
+
+    document.getElementById("soundToggleBtn").addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      const btn = document.getElementById("soundToggleBtn");
+      btn.textContent = `Ton: ${state.soundOn ? "An" : "Aus"}`;
+      btn.classList.toggle("active", state.soundOn);
+    });
+
+    document.getElementById("hintBtn").addEventListener("click", () => {
+      if (!state.currentQ) return;
+      const fb = document.getElementById("feedbackBox");
+      fb.style.display = "block"; fb.className = "feedback-box";
+      if (state.currentQ.center) {
+        map.setView(state.currentQ.center, 8);
+        fb.textContent = `Hinweis: Der gesuchte Kanton heisst auf Französisch "${state.currentQ.fr}".`;
+      } else if (state.currentQ.coords) {
+        map.setView(state.currentQ.coords, 9);
+        fb.textContent = "Hinweis: Kartenausschnitt auf die Zielregion ausgerichtet.";
+      } else if (state.currentQ.cantonId) {
+        const c = CANTONS.find((x) => x.id === state.currentQ.cantonId);
+        if (c) fb.textContent = `Hinweis: Es handelt sich um den Kanton ${c.de} (${c.id}).`;
+      } else {
+        fb.textContent = `Hinweis: Gesucht ist ${state.currentQ.kind || "ein Gewässer"} (${state.currentQ.fr}).`;
+      }
+    });
+
+    document.getElementById("resetViewBtn").addEventListener("click", () => map.setView([46.8182, 8.2275], 8));
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (state.qIndex >= state.queue.length) {
+        state.score = 0; state.streak = 0;
+        document.getElementById("statScore").textContent = "0";
+        document.getElementById("statStreak").textContent = "0";
+        buildQueue();
+      } else {
+        state.qIndex += 1;
+      }
+      renderQuestion();
+    });
+
+    cutOutMascotImage(document.getElementById("mascotIntroImg"));
+    cutOutMascotImage(document.getElementById("mascotDockImg"));
+    loadCantonBoundaries();
+    renderWaters();
+    buildQueue();
+    renderQuestion();
+  </script>
+</body>
+</html>
