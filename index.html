@@ -54,8 +54,8 @@
     }
     .mode-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 10px; margin-bottom: 10px; }
     .mode-btn {
-      font-family: "Cinzel", Georgia, serif; font-size: 0.92rem; font-weight: 700; letter-spacing: 0.03em;
-      padding: 9px 14px; border: 1px solid var(--gold); background: var(--parchment-dark);
+      font-family: "Cinzel", Georgia, serif; font-size: 0.9rem; font-weight: 700; letter-spacing: 0.03em;
+      padding: 8px 13px; border: 1px solid var(--gold); background: var(--parchment-dark);
       color: var(--ink); cursor: pointer; transition: background 0.15s ease, color 0.15s ease;
     }
     .mode-btn:hover { background: #dec99e; }
@@ -77,10 +77,10 @@
     }
     .stat-label { font-family: "Cinzel", Georgia, serif; font-size: 0.72rem; letter-spacing: 0.08em; color: var(--muted); }
     .stat-value { font-family: "Cinzel", Georgia, serif; font-size: 1.55rem; font-weight: 800; margin-top: 2px; }
-    .options-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+    .options-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; }
     .small-btn {
-      font-family: "Cinzel", Georgia, serif; font-size: 0.76rem; font-weight: 700;
-      padding: 6px 9px; border: 1px solid var(--gold); background: var(--parchment-dark);
+      font-family: "Cinzel", Georgia, serif; font-size: 0.75rem; font-weight: 700;
+      padding: 6px 8px; border: 1px solid var(--gold); background: var(--parchment-dark);
       color: var(--ink); cursor: pointer; white-space: nowrap;
     }
     .small-btn.active { background: var(--gold); color: #fff; }
@@ -92,13 +92,15 @@
     }
     .prompt-lead { margin: 0 0 12px; font-size: 1.05rem; color: var(--ink); }
     .target-box {
-      background: #efe3c8; border: 1px solid rgba(181, 141, 61, 0.75); padding: 16px 12px;
-      text-align: center; margin-bottom: 14px; min-height: 112px;
+      background: #efe3c8; border: 1px solid rgba(181, 141, 61, 0.75); padding: 14px 12px;
+      text-align: center; margin-bottom: 14px; min-height: 118px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
     .target-kicker { font-family: "Cinzel", Georgia, serif; font-size: 0.74rem; letter-spacing: 0.08em; color: var(--gold); margin-bottom: 4px; }
     .target-main { font-family: "Cinzel", Georgia, serif; font-size: 1.65rem; font-weight: 800; line-height: 1.15; color: var(--ink); }
     .target-sub { margin-top: 6px; font-style: italic; font-size: 0.92rem; color: var(--muted); }
+    .coat-badge-wrap { margin: 4px auto 6px; display: none; }
+    .coat-badge-wrap.visible { display: block; }
     .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .action-btn {
       font-family: "Cinzel", Georgia, serif; font-size: 0.85rem; font-weight: 700;
@@ -235,6 +237,12 @@
           </div>
           <p id="promptLead" class="prompt-lead">Tippe auf der Karte auf den gesuchten Kanton:</p>
           <div id="targetBox" class="target-box">
+            <div id="coatBadge" class="coat-badge-wrap">
+              <svg width="54" height="62" viewBox="0 0 54 62" aria-hidden="true">
+                <path d="M5 4 H49 V31 C49 46 27 58 27 58 C27 58 5 46 5 31 Z" fill="#244b3c" stroke="#b58d3d" stroke-width="3"/>
+                <text id="coatSvgCode" x="27" y="34" text-anchor="middle" fill="#f6eedc" font-family="Cinzel, Georgia, serif" font-size="16" font-weight="800">BE</text>
+              </svg>
+            </div>
             <div id="targetKicker" class="target-kicker">KANTON</div>
             <div id="targetMain" class="target-main">Bern</div>
             <div id="targetSub" class="target-sub">FR: Berne · IT: Berna · RM: Berna</div>
@@ -253,7 +261,7 @@
         <div id="map"></div>
         <div class="map-footer-bar">
           <div class="legend-strip">
-            <span><strong style="color: var(--gold-bright);">■</strong> Kantonsgrenzen</span>
+            <span><strong style="color: var(--gold-bright);">■</strong> Kantone / Grenzen</span>
             <span><strong style="color: var(--water);">■</strong> Flüsse &amp; Seen</span>
             <span><strong style="color: #e0a82e;">●</strong> Hauptort (nach Treffer)</span>
           </div>
@@ -425,7 +433,8 @@
 
     const state = {
       mode: "cantons", extraMode: null, explorer: false, questionLimit: 10,
-      layerIndex: 0, soundOn: true, score: 0, streak: 0, qIndex: 0, queue: [], currentQ: null, answered: false
+      layerIndex: 0, soundOn: true, score: 0, streak: 0, qIndex: 0, queue: [], currentQ: null, answered: false,
+      hasRealCantonPolygons: false
     };
 
     function formatQuadLang(item) {
@@ -520,12 +529,13 @@
 
     function renderCantonsGeoJson(features) {
       cantonsGroup.clearLayers();
+      state.hasRealCantonPolygons = true;
       features.forEach((feat, idx) => {
         const canton = matchCantonFromFeature(feat.properties, idx);
-        const geoLayer = L.geoJSON(feat, { style: { color: "#d4af5a", weight: 1.6, fillColor: "#f6eedc", fillOpacity: 0.04 } });
+        const geoLayer = L.geoJSON(feat, { style: { color: "#d4af5a", weight: 1.5, fillColor: "#f6eedc", fillOpacity: 0.04 } });
         geoLayer.eachLayer((lyr) => {
-          lyr.on("mouseover", () => { if (!lyr._lockedColor) lyr.setStyle({ weight: 2.5, fillOpacity: 0.2 }); });
-          lyr.on("mouseout", () => { if (!lyr._lockedColor) lyr.setStyle({ weight: 1.6, fillOpacity: 0.04 }); });
+          lyr.on("mouseover", () => { if (!lyr._lockedColor) lyr.setStyle({ weight: 2.4, fillOpacity: 0.18 }); });
+          lyr.on("mouseout", () => { if (!lyr._lockedColor) lyr.setStyle({ weight: 1.5, fillOpacity: 0.04 }); });
           lyr.on("click", (e) => { L.DomEvent.stopPropagation(e); handleMapCantonClick(canton, lyr); });
         });
         geoLayer.addTo(cantonsGroup);
@@ -533,18 +543,26 @@
     }
 
     async function loadCantonBoundaries() {
-      for (const url of ["https://cdn.jsdelivr.net/npm/swiss-maps@4/2021/kantone/ch-kantone.json", "https://unpkg.com/swiss-maps@4/2021/kantone/ch-kantone.json"]) {
+      const urls = [
+        "https://raw.githubusercontent.com/interactivethings/swiss-maps/master/4.0/2021/kantone/ch-kantone.json",
+        "https://cdn.jsdelivr.net/npm/swiss-maps@4/2021/kantone/ch-kantone.json"
+      ];
+      for (const url of urls) {
         try {
+          if (typeof topojson === "undefined") break;
           const res = await fetch(url);
           if (!res.ok) continue;
           const topo = await res.json();
-          const fc = topojson.feature(topo, topo.objects[Object.keys(topo.objects)[0]]);
+          const objKey = Object.keys(topo.objects || {})[0];
+          if (!objKey) continue;
+          const fc = topojson.feature(topo, topo.objects[objKey]);
           if (fc?.features?.length >= 20) {
             renderCantonsGeoJson(fc.features);
             return;
           }
         } catch (_) {}
       }
+      state.hasRealCantonPolygons = false;
       cantonsGroup.clearLayers();
     }
 
@@ -552,11 +570,11 @@
       watersGroup.clearLayers();
       WATERS.forEach((w) => {
         if (w.polygon) {
-          const poly = L.polygon(w.polygon, { color: "#145c91", weight: 1.4, fillColor: "#2489d1", fillOpacity: 0.34 });
+          const poly = L.polygon(w.polygon, { color: "#145c91", weight: 1.2, fillColor: "#2489d1", fillOpacity: 0.22 });
           poly.on("click", (e) => { L.DomEvent.stopPropagation(e); handleMapWaterClick(w, poly); });
           poly.addTo(watersGroup);
         } else if (w.coords) {
-          const line = L.polyline(w.coords, { color: "#2489d1", weight: 2.5, opacity: 0.82, interactive: false });
+          const line = L.polyline(w.coords, { color: "#2489d1", weight: 2, opacity: 0.72, interactive: false });
           const hitbox = L.polyline(w.coords, { color: "#2489d1", weight: 18, opacity: 0 });
           hitbox.on("click", (e) => { L.DomEvent.stopPropagation(e); handleMapWaterClick(w, line); });
           line.addTo(watersGroup);
@@ -575,6 +593,16 @@
       const marker = L.circleMarker(coords, { radius: 7, color: "#17232b", weight: 1.5, fillColor: colorHex || "#d4af5a", fillOpacity: 0.95 });
       if (labelText) marker.bindTooltip(labelText, { permanent: true, direction: "right", offset: [8, 0] });
       marker.addTo(pinsGroup);
+    }
+
+    function findNearestCanton(latlng) {
+      let best = CANTONS[0];
+      let bestDist = Infinity;
+      for (const c of CANTONS) {
+        const d = latlng.distanceTo(L.latLng(c.center));
+        if (d < bestDist) { bestDist = d; best = c; }
+      }
+      return best;
     }
 
     function buildQueue() {
@@ -601,6 +629,8 @@
       const choiceBox = document.getElementById("choiceContainer");
       choiceBox.style.display = "none";
       choiceBox.innerHTML = "";
+      const coatBadge = document.getElementById("coatBadge");
+      coatBadge.classList.remove("visible");
 
       if (state.explorer) {
         document.getElementById("modeBadge").textContent = "ENTDECKER-MODUS";
@@ -650,7 +680,9 @@
         document.getElementById("targetSub").textContent = `Kanton gesucht · ${formatQuadLang(q)}`;
       } else if (state.mode === "coats") {
         document.getElementById("modeBadge").textContent = "MODUS: WAPPEN";
-        document.getElementById("promptLead").textContent = `Welcher Kanton trägt das Kürzel ${q.id}? Tippe ihn an:`;
+        document.getElementById("promptLead").textContent = `Welcher Kanton gehört zu diesem Wappen (${q.id})? Tippe ihn an:`;
+        coatBadge.classList.add("visible");
+        document.getElementById("coatSvgCode").textContent = q.id;
         document.getElementById("targetKicker").textContent = `STANDESWAPPEN · ${q.id}`;
         document.getElementById("targetMain").textContent = q.id;
         document.getElementById("targetSub").textContent = formatQuadLang(q);
@@ -708,7 +740,7 @@
       document.getElementById("statStreak").textContent = state.streak;
     }
 
-    function handleMapCantonClick(canton, layer) {
+    function handleMapCantonClick(canton, layer, clickedLatLng) {
       if (state.explorer) {
         const fb = document.getElementById("feedbackBox");
         fb.style.display = "block"; fb.className = "feedback-box ok";
@@ -719,9 +751,13 @@
       if (state.answered || !state.currentQ) return;
       const expectedId = state.extraMode ? state.currentQ.cantonId : state.currentQ.id;
       if (!expectedId) return;
+
       if (canton.id === expectedId) {
-        layer._lockedColor = true;
-        layer.setStyle({ fillColor: "#2e7d5b", fillOpacity: 0.42, color: "#1d5940" });
+        if (layer) {
+          layer._lockedColor = true;
+          layer.setStyle({ fillColor: "#2e7d5b", fillOpacity: 0.42, color: "#1d5940" });
+        }
+        if (clickedLatLng) addPointPin([clickedLatLng.lat, clickedLatLng.lng], `${canton.de} (${canton.id})`, "#2e7d5b");
         if (state.mode === "cantons" && !state.extraMode) {
           showCapitalPin(canton);
           finishTurn(true, `Richtig! ${canton.de} — Hauptort: ${canton.cap}.`);
@@ -729,14 +765,16 @@
           finishTurn(true, `Richtig! Das ist ${canton.de} (${canton.id}), Hauptort ${canton.cap}.`);
         }
       } else {
-        finishTurn(false, `Das war ${canton.de}. Gesucht war ein anderer Kanton.`);
+        const expectedCanton = CANTONS.find((c) => c.id === expectedId);
+        if (expectedCanton?.center) addPointPin(expectedCanton.center, `${expectedCanton.de} (${expectedCanton.id})`, "#2e7d5b");
+        finishTurn(false, `Du hast bei ${canton.de} getippt — gesucht war ${expectedCanton ? expectedCanton.de + " (" + expectedCanton.id + ")" : "ein anderer Kanton"}.`);
       }
     }
 
     function handleMapWaterClick(water, layer) {
       if (state.answered || !state.currentQ || state.mode !== "waters" || state.extraMode) return;
       if (water.id === state.currentQ.id) {
-        layer.setStyle({ color: "#0f466e", weight: 4.5, fillOpacity: 0.65 });
+        layer.setStyle({ color: "#0f466e", weight: 4, fillOpacity: 0.55 });
         finishTurn(true, `Richtig! ${water.de} (${water.kind}) gefunden.`);
       } else {
         finishTurn(false, `Das war ${water.de}. Gesucht war: ${state.currentQ.de}.`);
@@ -744,7 +782,12 @@
     }
 
     map.on("click", (e) => {
-      if (state.answered || !state.currentQ || state.explorer) return;
+      if (state.answered || !state.currentQ) return;
+      if (state.explorer) {
+        const nearest = findNearestCanton(e.latlng);
+        handleMapCantonClick(nearest, null, e.latlng);
+        return;
+      }
       if (state.mode === "peaks" || state.mode === "cities") {
         const target = L.latLng(state.currentQ.coords);
         const distKm = e.latlng.distanceTo(target) / 1000;
@@ -752,6 +795,11 @@
         addPointPin([e.latlng.lat, e.latlng.lng], "Dein Tipp", distKm <= 25 ? "#2e7d5b" : "#8f2d24");
         if (distKm <= 25) finishTurn(true, `Treffer! Distanz nur ${distKm.toFixed(1)} km zu ${state.currentQ.de}.`);
         else finishTurn(false, `${distKm.toFixed(1)} km daneben — ${state.currentQ.de} liegt an der markierten Stelle.`);
+        return;
+      }
+      if (!state.hasRealCantonPolygons && (["cantons", "capitals", "coats", "languages"].includes(state.mode) || state.extraMode)) {
+        const nearest = findNearestCanton(e.latlng);
+        handleMapCantonClick(nearest, null, e.latlng);
       }
     });
 
