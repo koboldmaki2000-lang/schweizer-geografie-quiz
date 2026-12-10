@@ -93,14 +93,14 @@
     .prompt-lead { margin: 0 0 12px; font-size: 1.05rem; color: var(--ink); }
     .target-box {
       background: #efe3c8; border: 1px solid rgba(181, 141, 61, 0.75); padding: 14px 12px;
-      text-align: center; margin-bottom: 14px; min-height: 118px;
+      text-align: center; margin-bottom: 14px; min-height: 124px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
     .target-kicker { font-family: "Cinzel", Georgia, serif; font-size: 0.74rem; letter-spacing: 0.08em; color: var(--gold); margin-bottom: 4px; }
     .target-main { font-family: "Cinzel", Georgia, serif; font-size: 1.65rem; font-weight: 800; line-height: 1.15; color: var(--ink); }
     .target-sub { margin-top: 6px; font-style: italic; font-size: 0.92rem; color: var(--muted); }
-    .coat-badge-wrap { margin: 4px auto 6px; display: none; }
-    .coat-badge-wrap.visible { display: block; }
+    .coat-badge-wrap { margin: 2px auto 8px; display: none; }
+    .coat-badge-wrap.visible { display: flex; justify-content: center; }
     .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .action-btn {
       font-family: "Cinzel", Georgia, serif; font-size: 0.85rem; font-weight: 700;
@@ -237,12 +237,7 @@
           </div>
           <p id="promptLead" class="prompt-lead">Tippe auf der Karte auf den gesuchten Kanton:</p>
           <div id="targetBox" class="target-box">
-            <div id="coatBadge" class="coat-badge-wrap">
-              <svg width="54" height="62" viewBox="0 0 54 62" aria-hidden="true">
-                <path d="M5 4 H49 V31 C49 46 27 58 27 58 C27 58 5 46 5 31 Z" fill="#244b3c" stroke="#b58d3d" stroke-width="3"/>
-                <text id="coatSvgCode" x="27" y="34" text-anchor="middle" fill="#f6eedc" font-family="Cinzel, Georgia, serif" font-size="16" font-weight="800">BE</text>
-              </svg>
-            </div>
+            <div id="coatBadge" class="coat-badge-wrap"></div>
             <div id="targetKicker" class="target-kicker">KANTON</div>
             <div id="targetMain" class="target-main">Bern</div>
             <div id="targetSub" class="target-sub">FR: Berne · IT: Berna · RM: Berna</div>
@@ -261,8 +256,8 @@
         <div id="map"></div>
         <div class="map-footer-bar">
           <div class="legend-strip">
-            <span><strong style="color: var(--gold-bright);">■</strong> Kantone / Grenzen</span>
-            <span><strong style="color: var(--water);">■</strong> Flüsse &amp; Seen</span>
+            <span><strong style="color: var(--gold-bright);">■</strong> Kantonsgrenzen</span>
+            <span><strong style="color: var(--water);">■</strong> Gewässer</span>
             <span><strong style="color: #e0a82e;">●</strong> Hauptort (nach Treffer)</span>
           </div>
           <div class="subtle-attribution">
@@ -289,6 +284,65 @@
   </div>
 
   <script>
+    const COAT_STYLES = {
+      ZH: { bg: "#1c5fa8", fg: "#ffffff", motif: "diagonal" },
+      BE: { bg: "#b81d24", fg: "#171717", motif: "bar" },
+      LU: { bg: "#1d5fa8", fg: "#ffffff", motif: "split" },
+      UR: { bg: "#f4c430", fg: "#171717", motif: "solid" },
+      SZ: { bg: "#b81d24", fg: "#ffffff", motif: "cross" },
+      OW: { bg: "#b81d24", fg: "#ffffff", motif: "bar" },
+      NW: { bg: "#b81d24", fg: "#ffffff", motif: "bar" },
+      GL: { bg: "#b81d24", fg: "#171717", motif: "solid" },
+      ZG: { bg: "#ffffff", fg: "#1c5fa8", motif: "bar" },
+      FR: { bg: "#171717", fg: "#ffffff", motif: "split" },
+      SO: { bg: "#b81d24", fg: "#ffffff", motif: "split" },
+      BS: { bg: "#ffffff", fg: "#171717", motif: "solid" },
+      BL: { bg: "#b81d24", fg: "#ffffff", motif: "solid" },
+      SH: { bg: "#f4c430", fg: "#171717", motif: "solid" },
+      AR: { bg: "#ffffff", fg: "#171717", motif: "solid" },
+      AI: { bg: "#ffffff", fg: "#171717", motif: "solid" },
+      SG: { bg: "#247a4c", fg: "#ffffff", motif: "solid" },
+      GR: { bg: "#1c5fa8", fg: "#f4c430", motif: "bar" },
+      AG: { bg: "#171717", fg: "#1c5fa8", motif: "split" },
+      TG: { bg: "#247a4c", fg: "#ffffff", motif: "diagonal" },
+      TI: { bg: "#b81d24", fg: "#1c5fa8", motif: "split" },
+      VD: { bg: "#ffffff", fg: "#247a4c", motif: "bar" },
+      VS: { bg: "#b81d24", fg: "#ffffff", motif: "split" },
+      NE: { bg: "#247a4c", fg: "#ffffff", motif: "bar" },
+      GE: { bg: "#f4c430", fg: "#171717", motif: "split" },
+      JU: { bg: "#ffffff", fg: "#b81d24", motif: "split" }
+    };
+
+    function renderCoatBadge(cantonId) {
+      const wrap = document.getElementById("coatBadge");
+      const st = COAT_STYLES[cantonId] || { bg: "#244b3c", fg: "#f6eedc", motif: "solid" };
+      let pattern = "";
+      if (st.motif === "split") {
+        pattern = `<rect x="27" y="4" width="24" height="56" fill="${st.fg}" opacity="0.22"/>`;
+      } else if (st.motif === "bar") {
+        pattern = `<rect x="4" y="25" width="48" height="10" fill="${st.fg}" opacity="0.24"/>`;
+      } else if (st.motif === "diagonal") {
+        pattern = `<polygon points="4,54 52,12 52,24 4,58" fill="${st.fg}" opacity="0.22"/>`;
+      } else if (st.motif === "cross") {
+        pattern = `<rect x="24" y="8" width="8" height="44" fill="${st.fg}" opacity="0.25"/><rect x="10" y="22" width="36" height="8" fill="${st.fg}" opacity="0.25"/>`;
+      }
+      wrap.innerHTML = `
+        <svg width="56" height="64" viewBox="0 0 56 64" aria-hidden="true">
+          <defs>
+            <clipPath id="shieldClip-${cantonId}">
+              <path d="M5 4 H51 V32 C51 47 28 60 28 60 C28 60 5 47 5 32 Z"/>
+            </clipPath>
+          </defs>
+          <g clip-path="url(#shieldClip-${cantonId})">
+            <rect x="0" y="0" width="56" height="64" fill="${st.bg}"/>
+            ${pattern}
+          </g>
+          <path d="M5 4 H51 V32 C51 47 28 60 28 60 C28 60 5 47 5 32 Z" fill="none" stroke="#b58d3d" stroke-width="3"/>
+          <text x="28" y="36" text-anchor="middle" fill="${st.fg}" font-family="Cinzel, Georgia, serif" font-size="15" font-weight="800" stroke="#17232b" stroke-width="0.6" paint-order="stroke">${cantonId}</text>
+        </svg>`;
+      wrap.classList.add("visible");
+    }
+
     const CANTONS = [
       { id: "ZH", de: "Zürich", fr: "Zurich", it: "Zurigo", rm: "Turitg", cap: "Zürich", capCoords: [47.3769, 8.5417], lang: "Deutsch", center: [47.37, 8.65] },
       { id: "BE", de: "Bern", fr: "Berne", it: "Berna", rm: "Berna", cap: "Bern", capCoords: [46.948, 7.4474], lang: "Deutsch / Französisch", center: [46.82, 7.58] },
@@ -327,15 +381,15 @@
       { id: "thur", kind: "Fluss", de: "Thur", fr: "Thur", it: "Thur", rm: "Thur", coords: [[47.18,9.26],[47.27,9.18],[47.42,9.04],[47.52,8.92],[47.58,8.74],[47.59,8.58]] },
       { id: "inn", kind: "Fluss", de: "Inn", fr: "Inn", it: "Inn", rm: "En", coords: [[46.46,9.76],[46.55,9.92],[46.66,10.12],[46.79,10.29],[46.88,10.45]] },
       { id: "ticino", kind: "Fluss", de: "Tessin", fr: "Tessin", it: "Ticino", rm: "Tessin", coords: [[46.56,8.57],[46.44,8.75],[46.29,8.91],[46.18,9.02],[46.15,8.84]] },
-      { id: "genfersee", kind: "See", de: "Genfersee", fr: "Lac Léman", it: "Lago Lemano", rm: "Lai da Genevra", polygon: [[46.20,6.15],[46.28,6.23],[46.38,6.42],[46.45,6.64],[46.45,6.89],[46.39,6.92],[46.35,6.72],[46.33,6.46],[46.23,6.26]] },
-      { id: "bodensee", kind: "See", de: "Bodensee", fr: "Lac de Constance", it: "Lago di Costanza", rm: "Lai da Constanza", polygon: [[47.48,9.64],[47.56,9.48],[47.65,9.24],[47.74,9.05],[47.78,9.16],[47.72,9.42],[47.62,9.68],[47.53,9.72]] },
-      { id: "vierwaldstaettersee", kind: "See", de: "Vierwaldstättersee", fr: "Lac des Quatre-Cantons", it: "Lago dei Quattro Cantoni", rm: "Lai dals Quatter Chantuns", polygon: [[47.05,8.31],[47.00,8.39],[46.97,8.52],[46.99,8.63],[46.90,8.61],[46.94,8.52],[47.01,8.45],[47.07,8.38]] },
-      { id: "neuenburgersee", kind: "See", de: "Neuenburgersee", fr: "Lac de Neuchâtel", it: "Lago di Neuchâtel", rm: "Lai da Neuchâtel", polygon: [[46.77,6.64],[46.87,6.81],[46.98,6.94],[47.00,7.01],[46.90,6.90],[46.79,6.71]] },
-      { id: "zuerichsee", kind: "See", de: "Zürichsee", fr: "Lac de Zurich", it: "Lago di Zurigo", rm: "Lai da Turitg", polygon: [[47.37,8.54],[47.29,8.63],[47.22,8.81],[47.20,8.86],[47.26,8.76],[47.34,8.60]] },
-      { id: "thunersee", kind: "See", de: "Thunersee", fr: "Lac de Thoune", it: "Lago di Thun", rm: "Lai da Thun", polygon: [[46.75,7.62],[46.69,7.73],[46.68,7.85],[46.71,7.86],[46.73,7.74],[46.77,7.64]] },
-      { id: "brienzersee", kind: "See", de: "Brienzersee", fr: "Lac de Brienz", it: "Lago di Brienz", rm: "Lai da Brienz", polygon: [[46.69,7.88],[46.72,7.99],[46.75,8.07],[46.73,8.08],[46.70,7.99],[46.68,7.90]] },
-      { id: "zugersee", kind: "See", de: "Zugersee", fr: "Lac de Zoug", it: "Lago di Zugo", rm: "Lai da Zug", polygon: [[47.17,8.51],[47.08,8.49],[47.05,8.52],[47.14,8.55]] },
-      { id: "walensee", kind: "See", de: "Walensee", fr: "Lac de Walenstadt", it: "Lago di Walenstadt", rm: "Lai da Walenstadt", polygon: [[47.12,9.06],[47.13,9.22],[47.11,9.31],[47.09,9.21],[47.10,9.07]] }
+      { id: "genfersee", kind: "See", de: "Genfersee", fr: "Lac Léman", it: "Lago Lemano", rm: "Lai da Genevra", center: [46.42, 6.55] },
+      { id: "bodensee", kind: "See", de: "Bodensee", fr: "Lac de Constance", it: "Lago di Costanza", rm: "Lai da Constanza", center: [47.62, 9.38] },
+      { id: "vierwaldstaettersee", kind: "See", de: "Vierwaldstättersee", fr: "Lac des Quatre-Cantons", it: "Lago dei Quattro Cantoni", rm: "Lai dals Quatter Chantuns", center: [46.99, 8.47] },
+      { id: "neuenburgersee", kind: "See", de: "Neuenburgersee", fr: "Lac de Neuchâtel", it: "Lago di Neuchâtel", rm: "Lai da Neuchâtel", center: [46.89, 6.82] },
+      { id: "zuerichsee", kind: "See", de: "Zürichsee", fr: "Lac de Zurich", it: "Lago di Zurigo", rm: "Lai da Turitg", center: [47.28, 8.68] },
+      { id: "thunersee", kind: "See", de: "Thunersee", fr: "Lac de Thoune", it: "Lago di Thun", rm: "Lai da Thun", center: [46.71, 7.73] },
+      { id: "brienzersee", kind: "See", de: "Brienzersee", fr: "Lac de Brienz", it: "Lago di Brienz", rm: "Lai da Brienz", center: [46.72, 7.97] },
+      { id: "zugersee", kind: "See", de: "Zugersee", fr: "Lac de Zoug", it: "Lago di Zugo", rm: "Lai da Zug", center: [47.12, 8.51] },
+      { id: "walensee", kind: "See", de: "Walensee", fr: "Lac de Walenstadt", it: "Lago di Walenstadt", rm: "Lai da Walenstadt", center: [47.11, 9.18] }
     ];
 
     const PEAKS_PASSES = [
@@ -520,7 +574,7 @@
     const pinsGroup = L.layerGroup().addTo(map);
 
     function matchCantonFromFeature(props, idx) {
-      const raw = (props?.id || props?.abbr || props?.name || props?.NAME || "").toString().toUpperCase();
+      const raw = (props?.id || props?.abbr || props?.name || props?.NAME || props?.kanton || props?.KANTON || "").toString().toUpperCase();
       for (const c of CANTONS) {
         if (raw === c.id || raw.includes(c.de.toUpperCase()) || raw.includes(c.fr.toUpperCase())) return c;
       }
@@ -532,33 +586,39 @@
       state.hasRealCantonPolygons = true;
       features.forEach((feat, idx) => {
         const canton = matchCantonFromFeature(feat.properties, idx);
-        const geoLayer = L.geoJSON(feat, { style: { color: "#d4af5a", weight: 1.5, fillColor: "#f6eedc", fillOpacity: 0.04 } });
+        const geoLayer = L.geoJSON(feat, { style: { color: "#d4af5a", weight: 1.5, fillColor: "#f6eedc", fillOpacity: 0.03 } });
         geoLayer.eachLayer((lyr) => {
-          lyr.on("mouseover", () => { if (!lyr._lockedColor) lyr.setStyle({ weight: 2.4, fillOpacity: 0.18 }); });
-          lyr.on("mouseout", () => { if (!lyr._lockedColor) lyr.setStyle({ weight: 1.5, fillOpacity: 0.04 }); });
-          lyr.on("click", (e) => { L.DomEvent.stopPropagation(e); handleMapCantonClick(canton, lyr); });
+          lyr.on("mouseover", () => { if (!lyr._lockedColor) lyr.setStyle({ weight: 2.3, fillOpacity: 0.16 }); });
+          lyr.on("mouseout", () => { if (!lyr._lockedColor) lyr.setStyle({ weight: 1.5, fillOpacity: 0.03 }); });
+          lyr.on("click", (e) => { L.DomEvent.stopPropagation(e); handleMapCantonClick(canton, lyr, e.latlng); });
         });
         geoLayer.addTo(cantonsGroup);
       });
     }
 
     async function loadCantonBoundaries() {
-      const urls = [
-        "https://raw.githubusercontent.com/interactivethings/swiss-maps/master/4.0/2021/kantone/ch-kantone.json",
-        "https://cdn.jsdelivr.net/npm/swiss-maps@4/2021/kantone/ch-kantone.json"
+      const geoJsonUrls = [
+        "https://raw.githubusercontent.com/codeforamerica/click_that_hood/master/public/data/switzerland.geojson",
+        "https://raw.githubusercontent.com/deldersveld/topojson/master/countries/switzerland/switzerland-cantons.json"
       ];
-      for (const url of urls) {
+      for (const url of geoJsonUrls) {
         try {
-          if (typeof topojson === "undefined") break;
           const res = await fetch(url);
           if (!res.ok) continue;
-          const topo = await res.json();
-          const objKey = Object.keys(topo.objects || {})[0];
-          if (!objKey) continue;
-          const fc = topojson.feature(topo, topo.objects[objKey]);
-          if (fc?.features?.length >= 20) {
-            renderCantonsGeoJson(fc.features);
+          const data = await res.json();
+          if (data.type === "FeatureCollection" && Array.isArray(data.features) && data.features.length >= 20) {
+            renderCantonsGeoJson(data.features);
             return;
+          }
+          if (data.type === "Topology" && typeof topojson !== "undefined") {
+            const objKey = Object.keys(data.objects || {})[0];
+            if (objKey) {
+              const fc = topojson.feature(data, data.objects[objKey]);
+              if (fc?.features?.length >= 20) {
+                renderCantonsGeoJson(fc.features);
+                return;
+              }
+            }
           }
         } catch (_) {}
       }
@@ -566,21 +626,31 @@
       cantonsGroup.clearLayers();
     }
 
+    function updateWatersVisibility() {
+      const isWatersMode = state.mode === "waters" && !state.extraMode && !state.explorer;
+      if (isWatersMode) {
+        if (!map.hasLayer(watersGroup)) map.addLayer(watersGroup);
+      } else if (map.hasLayer(watersGroup)) {
+        map.removeLayer(watersGroup);
+      }
+    }
+
     function renderWaters() {
       watersGroup.clearLayers();
       WATERS.forEach((w) => {
-        if (w.polygon) {
-          const poly = L.polygon(w.polygon, { color: "#145c91", weight: 1.2, fillColor: "#2489d1", fillOpacity: 0.22 });
-          poly.on("click", (e) => { L.DomEvent.stopPropagation(e); handleMapWaterClick(w, poly); });
-          poly.addTo(watersGroup);
+        if (w.center) {
+          const dot = L.circleMarker(w.center, { radius: 8, color: "#145c91", weight: 1.5, fillColor: "#2489d1", fillOpacity: 0.45 });
+          dot.on("click", (e) => { L.DomEvent.stopPropagation(e); handleMapWaterClick(w, dot); });
+          dot.addTo(watersGroup);
         } else if (w.coords) {
-          const line = L.polyline(w.coords, { color: "#2489d1", weight: 2, opacity: 0.72, interactive: false });
-          const hitbox = L.polyline(w.coords, { color: "#2489d1", weight: 18, opacity: 0 });
+          const line = L.polyline(w.coords, { color: "#2489d1", weight: 2, opacity: 0.65, interactive: false });
+          const hitbox = L.polyline(w.coords, { color: "#2489d1", weight: 20, opacity: 0 });
           hitbox.on("click", (e) => { L.DomEvent.stopPropagation(e); handleMapWaterClick(w, line); });
           line.addTo(watersGroup);
           hitbox.addTo(watersGroup);
         }
       });
+      updateWatersVisibility();
     }
 
     function showCapitalPin(canton) {
@@ -605,6 +675,19 @@
       return best;
     }
 
+    function findNearestWater(latlng) {
+      let best = WATERS[0];
+      let bestDist = Infinity;
+      for (const w of WATERS) {
+        const pts = w.center ? [w.center] : (w.coords || []);
+        for (const p of pts) {
+          const d = latlng.distanceTo(L.latLng(p));
+          if (d < bestDist) { bestDist = d; best = w; }
+        }
+      }
+      return best;
+    }
+
     function buildQueue() {
       let pool = [];
       if (state.extraMode) pool = EXTRAS[state.extraMode].map((item, idx) => ({ ...item, _type: "extra", _id: idx }));
@@ -624,6 +707,7 @@
     function renderQuestion() {
       pinsGroup.clearLayers();
       state.answered = false;
+      updateWatersVisibility();
       document.getElementById("nextBtn").style.display = "none";
       document.getElementById("feedbackBox").style.display = "none";
       const choiceBox = document.getElementById("choiceContainer");
@@ -631,6 +715,7 @@
       choiceBox.innerHTML = "";
       const coatBadge = document.getElementById("coatBadge");
       coatBadge.classList.remove("visible");
+      coatBadge.innerHTML = "";
 
       if (state.explorer) {
         document.getElementById("modeBadge").textContent = "ENTDECKER-MODUS";
@@ -681,14 +766,13 @@
       } else if (state.mode === "coats") {
         document.getElementById("modeBadge").textContent = "MODUS: WAPPEN";
         document.getElementById("promptLead").textContent = `Welcher Kanton gehört zu diesem Wappen (${q.id})? Tippe ihn an:`;
-        coatBadge.classList.add("visible");
-        document.getElementById("coatSvgCode").textContent = q.id;
+        renderCoatBadge(q.id);
         document.getElementById("targetKicker").textContent = `STANDESWAPPEN · ${q.id}`;
         document.getElementById("targetMain").textContent = q.id;
         document.getElementById("targetSub").textContent = formatQuadLang(q);
       } else if (state.mode === "waters") {
         document.getElementById("modeBadge").textContent = "MODUS: GEWÄSSER";
-        document.getElementById("promptLead").textContent = "Finde und tippe das gesuchte Gewässer auf der Karte an:";
+        document.getElementById("promptLead").textContent = "Tippe das gesuchte Gewässer auf der Karte an:";
         document.getElementById("targetKicker").textContent = q.kind.toUpperCase();
         document.getElementById("targetMain").textContent = q.de;
         document.getElementById("targetSub").textContent = formatQuadLang(q);
@@ -774,7 +858,9 @@
     function handleMapWaterClick(water, layer) {
       if (state.answered || !state.currentQ || state.mode !== "waters" || state.extraMode) return;
       if (water.id === state.currentQ.id) {
-        layer.setStyle({ color: "#0f466e", weight: 4, fillOpacity: 0.55 });
+        if (layer?.setStyle) layer.setStyle({ color: "#0f466e", weight: 3.5, fillOpacity: 0.65 });
+        const pt = water.center || (water.coords && water.coords[Math.floor(water.coords.length / 2)]);
+        if (pt) addPointPin(pt, water.de, "#2489d1");
         finishTurn(true, `Richtig! ${water.de} (${water.kind}) gefunden.`);
       } else {
         finishTurn(false, `Das war ${water.de}. Gesucht war: ${state.currentQ.de}.`);
@@ -786,6 +872,11 @@
       if (state.explorer) {
         const nearest = findNearestCanton(e.latlng);
         handleMapCantonClick(nearest, null, e.latlng);
+        return;
+      }
+      if (state.mode === "waters" && !state.extraMode) {
+        const nearestWater = findNearestWater(e.latlng);
+        handleMapWaterClick(nearestWater, null);
         return;
       }
       if (state.mode === "peaks" || state.mode === "cities") {
